@@ -580,6 +580,8 @@
       ? (fechado ? 'Mostrar lista' : 'Só o mapa')
       : (fechado ? 'Mostrar painel' : 'Esconder painel');
     $('recolher').setAttribute('aria-expanded', String(!fechado));
+    $('recolher').setAttribute('aria-label', $('recolher').querySelector('.recolher-texto').textContent);
+    $('recolher').title = $('recolher').querySelector('.recolher-texto').textContent;
   }
   $('recolher').addEventListener('click', () => {
     document.body.classList.toggle('painel-fechado');

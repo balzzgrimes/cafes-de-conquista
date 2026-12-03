@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Administração · Cafés de Conquista</title>
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+  <div class="faixa-modo" id="faixa-modo"></div>
+  <header class="cabecalho">
+    <div class="cabecalho-dentro">
+      <strong style="font-family:var(--fonte-titulo);font-size:20px;color:var(--espresso)">Administração</strong>
+      <nav style="display:flex;gap:8px;flex-wrap:wrap" id="abas" aria-label="Seções" hidden>
+        <button class="chip" type="button" data-aba="cafeterias" aria-pressed="true">Cafeterias</button>
+        <button class="chip" type="button" data-aba="moderacao" aria-pressed="false">Denúncias</button>
+        <button class="chip" type="button" data-aba="sugestoes" aria-pressed="false">Sugestões de correção</button>
+      </nav>
+      <a class="botao botao-pequeno" href="index.html">Ver o site</a>
+    </div>
+  </header>
+  <main class="conteudo" id="principal" style="max-width:1200px">
+    <p class="aviso">Carregando…</p>
+  </main>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="js/mapa-base.js"></script>
+  <script src="js/config.js"></script>
+  <script src="data/cafeterias.js"></script>
+  <script src="js/dados.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

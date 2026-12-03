@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Cafeteria · Cafés de Conquista</title>
+  <meta name="description" content="Fotos, endereço, horário e avaliações da cafeteria em Vitória da Conquista.">
+  <meta name="theme-color" content="#35251F">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2335251F'/%3E%3Cpath d='M8 13h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6z' fill='none' stroke='%23F5EFE6' stroke-width='2'/%3E%3Cpath d='M21 14h2a3 3 0 0 1 0 6h-2' fill='none' stroke='%23F5EFE6' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+  <a class="pular" href="#principal">Pular para o conteúdo</a>
+  <header class="cabecalho">
+    <div class="cabecalho-dentro">
+      <a class="botao botao-pequeno" href="index.html" id="voltar-mapa"><span data-svg="seta"></span>Voltar ao mapa</a>
+      <a class="marca" href="index.html" aria-label="Página inicial">
+        <span class="marca-logo" aria-hidden="true" data-svg="xicara"></span>
+      </a>
+    </div>
+  </header>
+
+  <main class="conteudo" id="principal">
+    <p class="aviso" id="carregando">Carregando cafeteria…</p>
+  </main>
+
+  <footer class="rodape">
+    Informações reunidas de fontes públicas e conferidas aos poucos. Notas e comentários são de visitantes;
+    estabelecimentos não podem pagar para mudar notas nem apagar críticas legítimas.
+  </footer>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="js/mapa-base.js"></script>
+  <script src="js/config.js"></script>
+  <script src="data/cafeterias.js"></script>
+  <script src="js/dados.js"></script>
+  <script src="js/avaliacoes.js"></script>
+  <script src="js/cafeteria.js"></script>
+</body>
+</html>

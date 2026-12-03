@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Cafés de Conquista · Mapa das cafeterias de Vitória da Conquista</title>
+  <meta name="description" content="Encontre cafeterias de Vitória da Conquista (BA) num mapa: endereços, fotos, preços e avaliações de quem já foi.">
+  <meta name="theme-color" content="#35251F">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2335251F'/%3E%3Cpath d='M8 13h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6z' fill='none' stroke='%23F5EFE6' stroke-width='2'/%3E%3Cpath d='M21 14h2a3 3 0 0 1 0 6h-2' fill='none' stroke='%23F5EFE6' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body class="pagina-mapa">
+  <a class="pular" href="#lista">Pular para a lista de cafeterias</a>
+
+  <div id="mapa" role="region" aria-label="Mapa das cafeterias. Use a lista ao lado para navegar pelo teclado."></div>
+
+  <div class="painel" id="painel">
+    <div class="topo">
+      <a class="marca" href="index.html">
+        <span class="marca-logo" aria-hidden="true" data-svg="xicara"></span>
+        <span>
+          <span class="marca-nome" data-nome-site>Cafés de Conquista</span><br>
+          <span class="marca-sub">Cafeterias de Vitória da Conquista, BA</span>
+        </span>
+      </a>
+
+      <form class="busca" role="search" id="form-busca" onsubmit="return false">
+        <label for="busca" class="so-leitor">Buscar cafeteria pelo nome ou bairro</label>
+        <span class="lupa" aria-hidden="true" data-svg="lupa"></span>
+        <input id="busca" type="search" autocomplete="off" enterkeyhint="search" placeholder="Buscar cafeteria ou bairro">
+        <button type="button" class="limpar-busca" id="limpar-busca" aria-label="Apagar busca" hidden data-svg="x"></button>
+      </form>
+
+      <div class="chips" id="chips" role="group" aria-label="Filtros rápidos"></div>
+      <div class="filtros-extra" id="filtros-extra" hidden></div>
+    </div>
+
+    <div class="folha" id="folha" data-estado="baixa">
+      <button class="folha-alca" id="folha-alca" type="button" aria-controls="folha-conteudo" aria-expanded="false">
+        <span id="folha-alca-texto">Ver lista</span>
+      </button>
+      <div class="folha-conteudo" id="folha-conteudo">
+        <article class="cartao" id="cartao" hidden aria-live="polite"></article>
+        <div class="resultado-linha">
+          <p class="contagem" id="contagem" aria-live="polite">Carregando cafeterias…</p>
+        </div>
+        <ul class="lista" id="lista" aria-label="Cafeterias encontradas"></ul>
+        <div class="vazio" id="vazio" hidden>
+          <p><strong>Nenhuma cafeteria encontrada.</strong><br>Tente outra palavra ou tire alguns filtros.</p>
+          <button class="botao" type="button" id="limpar-tudo">Limpar busca e filtros</button>
+        </div>
+        <p class="rodape-painel">
+          Os locais vêm de pesquisa em sites públicos (Tripadvisor, Wanderlog e outros) e alguns endereços ainda
+          estão sendo conferidos. Viu algo errado? Abra a cafeteria e use “Sugerir correção”.
+          <br><a href="admin.html">Área do administrador</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <p class="perto-status" id="perto-status" role="status" aria-live="polite" hidden></p>
+  <button class="botao botao-mapa" id="perto" type="button"><span data-svg="alvo"></span>Perto de mim</button>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="js/mapa-base.js"></script>
+  <script src="js/config.js"></script>
+  <script src="data/cafeterias.js"></script>
+  <script src="js/dados.js"></script>
+  <script src="js/mapa.js"></script>
+</body>
+</html>

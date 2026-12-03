@@ -435,3 +435,12 @@ select.campo, .campo { width: 100%; min-height: 44px; padding: 8px 12px; border-
 /* Trajeto a pé até a cafeteria */
 .perto-status.com-rota { line-height: 1.45; }
 .perto-status a { color: #F2D9B3; font-weight: 700; display: inline-block; margin-top: 4px; }
+
+/* Cartãozinho preso no alfinete depois do clique (mesmo visual da prévia) */
+.previa-fixa .leaflet-popup-content-wrapper { padding: 0; background: transparent; box-shadow: none; border-radius: var(--raio); }
+.previa-fixa .leaflet-popup-content { margin: 0; width: 240px !important; line-height: 1.4; font: inherit; }
+.previa-fixa .leaflet-popup-tip-container { display: none; }
+.previa-fixa.leaflet-popup { margin-bottom: 0; }
+.previa-link { display: block; color: inherit; text-decoration: none; }
+.previa-link:hover .previa-mais { text-decoration: underline; }
+.previa-fixa .previa-anim { animation-duration: .3s; }

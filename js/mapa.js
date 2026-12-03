@@ -59,7 +59,7 @@
     const incerto = cafe.precisao === 'incerta';
     return L.divIcon({
       className: 'pino' + (incerto ? ' incerto' : ''),
-      iconSize: [34, 44], iconAnchor: [17, 43], tooltipAnchor: [0, -40],
+      iconSize: [34, 44], iconAnchor: [17, 43], tooltipAnchor: [0, -40], popupAnchor: [0, -40],
       html: `<svg viewBox="0 0 34 44" aria-hidden="true"><path class="pino-corpo" fill="#35251F" stroke="#F5EFE6" stroke-width="2" d="M17 1C8.2 1 1 8 1 16.6 1 28 17 43 17 43s16-15 16-26.4C33 8 25.8 1 17 1z"/><g fill="none" stroke="#F5EFE6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14h11v3.2a4.3 4.3 0 0 1-4.3 4.3h-2.4A4.3 4.3 0 0 1 10 17.2z"/><path d="M21 14.8h1.2a2.1 2.1 0 0 1 0 4.2H21"/></g></svg>`
     });
   }
@@ -99,6 +99,19 @@
       m.on('add', () => { if (m._icon) m._icon.setAttribute('aria-label', cafe.nome); });
       m.on('click', () => selecionar(cafe, { mover: false }));
       if (temMouse) m.bindTooltip(() => htmlPrevia(cafe), { direction: 'top', className: 'previa', opacity: 1 });
+      // Ao clicar, o cartãozinho fica "preso" no alfinete até clicar em outra coisa.
+      if (temMouse) {
+        m.bindPopup(() => `<a class="previa-link" href="${linkPagina(cafe)}">${htmlPrevia(cafe)}</a>`, {
+          className: 'previa previa-fixa', closeButton: false, autoPan: true, autoPanPadding: [40, 40],
+          maxWidth: 240, minWidth: 240, offset: [0, -4]
+        });
+        m.off('click', m._openPopup, m); // quem abre é a função selecionar (lá embaixo)
+        m.on('popupopen', () => { m.closeTooltip(); m.unbindTooltip(); });
+        m.on('popupclose', () => {
+          m.bindTooltip(() => htmlPrevia(cafe), { direction: 'top', className: 'previa', opacity: 1 });
+          if (m._icon && !(estado.selecionada && estado.selecionada.id === cafe.id)) m._icon.classList.remove('ativo');
+        });
+      }
       marcadores.set(cafe.id, m);
     });
   }
@@ -262,6 +275,10 @@
     estado.selecionada = cafe;
     const m = marcadores.get(cafe.id);
     const marcar = () => { if (m._icon) m._icon.classList.add('ativo'); };
+    if (temMouse) {
+      if (opcoes.mover !== false) mapa.once('moveend', () => { if (estado.selecionada === cafe) m.openPopup(); });
+      else m.openPopup();
+    }
     if (opcoes.mover !== false) {
       voarPara(cafe._pos, Math.max(mapa.getZoom(), 15.5));
       mapa.once('moveend', marcar);
@@ -298,6 +315,7 @@
   }
 
   function fecharCartaoSemMover() {
+    mapa.closePopup();
     const m = estado.selecionada && marcadores.get(estado.selecionada.id);
     if (m && m._icon) m._icon.classList.remove('ativo');
     estado.selecionada = null;
@@ -305,6 +323,7 @@
   }
 
   function fecharCartao() {
+    mapa.closePopup();
     const m = estado.selecionada && marcadores.get(estado.selecionada.id);
     if (m && m._icon) m._icon.classList.remove('ativo');
     estado.selecionada = null;

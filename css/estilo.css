@@ -82,7 +82,8 @@ h1, h2, h3 { font-family: var(--fonte-titulo); color: var(--espresso); line-heig
    PÁGINA DO MAPA
    ===================================================================== */
 .pagina-mapa { height: 100vh; height: 100dvh; overflow: hidden; }
-#mapa { position: fixed; inset: 0; left: var(--painel-largura); background: #EFE6D6; z-index: 0; }
+/* O mapa ocupa a tela toda; o painel fica por cima dele e pode ser escondido. */
+#mapa { position: fixed; inset: 0; background: #EFE6D6; z-index: 0; }
 
 /* Tom de creme nas ruas do mapa (como na imagem de referência) */
 .mapa-externo .leaflet-tile-pane { filter: sepia(.42) saturate(.62) hue-rotate(-6deg) brightness(1.03) contrast(.93); }
@@ -98,7 +99,27 @@ h1, h2, h3 { font-family: var(--fonte-titulo); color: var(--espresso); line-heig
   background: var(--creme); z-index: 500;
   display: flex; flex-direction: column;
   border-right: 1px solid var(--borda);
+  transition: transform .45s cubic-bezier(.22, .8, .2, 1), box-shadow .45s;
+  box-shadow: 6px 0 24px rgba(28, 25, 23, .10);
 }
+body.painel-fechado .painel { transform: translateX(-100%); box-shadow: none; }
+
+/* Botão de esconder/mostrar o painel (uma "aba" presa na borda do painel) */
+.recolher {
+  position: fixed; z-index: 510; top: 20px; left: var(--painel-largura);
+  display: flex; align-items: center; gap: 6px; height: 48px; padding: 0 12px 0 8px;
+  border: 1px solid var(--borda); border-left: 0; border-radius: 0 14px 14px 0;
+  background: var(--creme); color: var(--espresso); font: 600 14px var(--fonte); cursor: pointer;
+  box-shadow: 4px 2px 10px rgba(28, 25, 23, .12);
+  transition: left .45s cubic-bezier(.22, .8, .2, 1), background .2s;
+}
+.recolher:hover { background: var(--branco-quente); }
+.recolher-seta { display: grid; width: 22px; height: 22px; transition: transform .45s cubic-bezier(.22, .8, .2, 1); }
+.recolher-seta svg { width: 22px; height: 22px; }
+.recolher-texto { max-width: 0; overflow: hidden; white-space: nowrap; opacity: 0; transition: max-width .3s, opacity .2s; }
+.recolher:hover .recolher-texto, .recolher:focus-visible .recolher-texto, body.painel-fechado .recolher-texto { max-width: 160px; opacity: 1; }
+body.painel-fechado .recolher { left: 0; }
+body.painel-fechado .recolher-seta { transform: rotate(180deg); }
 .topo { padding: 20px 20px 12px; display: flex; flex-direction: column; gap: 14px; }
 .folha { flex: 1; overflow-y: auto; padding: 0 20px 24px; overscroll-behavior: contain; }
 .folha-alca { display: none; }
@@ -208,7 +229,8 @@ select.campo, .campo { width: 100%; min-height: 44px; padding: 8px 12px; border-
 /* Alfinetes do mapa */
 .pino { background: none; border: 0; }
 .pino svg { width: 34px; height: 44px; filter: drop-shadow(0 2px 3px rgba(28, 25, 23, .35)); transition: transform .15s ease-out; transform-origin: 50% 100%; }
-.pino:hover svg, .pino:focus-visible svg { transform: scale(1.12); }
+.pino:hover svg, .pino:focus-visible svg { animation: pino-pula .5s cubic-bezier(.3, .7, .3, 1.3) both; }
+@keyframes pino-pula { 0% { transform: none; } 40% { transform: translateY(-7px) scale(1.14); } 100% { transform: translateY(-3px) scale(1.14); } }
 .pino.ativo svg { transform: scale(1.22); }
 .pino.ativo .pino-corpo { fill: var(--caramelo); }
 .pino.incerto .pino-corpo { fill: var(--cafe); }
@@ -216,9 +238,23 @@ select.campo, .campo { width: 100%; min-height: 44px; padding: 8px 12px; border-
 .grupo-pinos div { width: 44px; height: 44px; border-radius: 50%; background: var(--espresso); color: var(--creme); display: grid; place-items: center; font-weight: 700; font-size: 16px; border: 3px solid var(--creme); box-shadow: 0 2px 8px rgba(28, 25, 23, .35); }
 
 /* Prévia ao passar o mouse */
-.previa.leaflet-tooltip { padding: 0; border: 0; border-radius: var(--raio); box-shadow: var(--sombra-forte); background: var(--branco-quente); overflow: hidden; width: 240px; white-space: normal; color: var(--texto); }
+.previa.leaflet-tooltip { padding: 0; border: 0; background: transparent; box-shadow: none; width: 240px; white-space: normal; color: var(--texto); }
 .previa.leaflet-tooltip::before { display: none; }
-.previa img { width: 100%; height: 120px; object-fit: cover; background: var(--latte); }
+/* O cartãozinho "nasce" do alfinete: sobe, cresce e ganha foco, com um leve balanço no final. */
+.previa-anim {
+  border-radius: var(--raio); box-shadow: var(--sombra-forte); background: var(--branco-quente); overflow: hidden;
+  transform-origin: 50% 100%;
+  animation: previa-entra .42s cubic-bezier(.2, .9, .25, 1.15) both;
+}
+.previa-foto { overflow: hidden; height: 120px; background: var(--latte); }
+.previa img { display: block; width: 100%; height: 120px; object-fit: cover; animation: previa-foto 1.2s cubic-bezier(.2, .7, .2, 1) both; }
+.previa-corpo > * { animation: previa-texto .4s cubic-bezier(.2, .8, .2, 1) both; }
+.previa-corpo > :nth-child(1) { animation-delay: .08s; }
+.previa-corpo > :nth-child(2) { animation-delay: .14s; }
+.previa-corpo > :nth-child(3) { animation-delay: .2s; }
+@keyframes previa-entra { from { opacity: 0; transform: translateY(14px) scale(.86); filter: blur(3px); } 60% { opacity: 1; filter: blur(0); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes previa-foto { from { transform: scale(1.12); } to { transform: scale(1); } }
+@keyframes previa-texto { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .previa-corpo { padding: 10px 12px 12px; }
 .previa strong { display: block; font-size: 16px; color: var(--espresso); line-height: 1.25; }
 .previa .item-info { font-size: 14px; }
@@ -256,12 +292,27 @@ select.campo, .campo { width: 100%; min-height: 44px; padding: 8px 12px; border-
     overflow: hidden; display: flex; flex-direction: column;
   }
   .folha.arrastando { transition: none; }
+  /* os botões do mapa acompanham a altura do painel de baixo */
+  body:has(.folha[data-estado="meia"]) { --folha-visivel: 56dvh; }
+  body:has(.folha[data-estado="cheia"]) { --folha-visivel: 86dvh; }
   .folha-conteudo { overflow-y: auto; flex: 1; overscroll-behavior: contain; }
   .folha[data-estado="cheia"] { --folha-visivel: 86dvh; }
   .folha[data-estado="meia"] { --folha-visivel: 56dvh; }
   .folha-alca { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; padding: 10px 0 6px; background: none; border: 0; cursor: grab; touch-action: none; color: var(--cafe); font-weight: 700; }
   .folha-alca::before { content: ""; width: 44px; height: 5px; border-radius: 3px; background: var(--cappuccino); }
   .botao-mapa { bottom: calc(var(--folha-visivel, 112px) + 12px); transition: bottom .25s; }
+  /* Celular: o botão esconde a busca e a lista, deixando só o mapa */
+  .topo { transition: transform .4s cubic-bezier(.22, .8, .2, 1), opacity .3s; }
+  body.painel-fechado .topo { transform: translateY(-110%); opacity: 0; pointer-events: none; }
+  body.painel-fechado .folha { transform: translateY(105%); }
+  body.painel-fechado .botao-mapa { bottom: calc(env(safe-area-inset-bottom, 0px) + 20px); }
+  body.painel-fechado .perto-status { top: calc(env(safe-area-inset-top, 0px) + 12px); }
+  .recolher { top: auto; left: 12px !important; bottom: calc(var(--folha-visivel, 112px) + 12px); height: var(--toque, 48px); border: 1.5px solid var(--borda); border-radius: 999px; padding: 0 14px 0 10px; box-shadow: var(--sombra); transition: bottom .25s, background .2s; }
+  .recolher-seta { transform: rotate(-90deg); }
+  body.painel-fechado .recolher-seta { transform: rotate(90deg); }
+  .recolher-texto { max-width: none; opacity: 1; }
+  body.painel-fechado .recolher { bottom: calc(env(safe-area-inset-bottom, 0px) + 20px); }
+  body.folha-alta .recolher { display: none; }
   body.folha-alta .botao-mapa { display: none; }
   .leaflet-control-zoom { display: none; }
   .previa.leaflet-tooltip { display: none; }
@@ -382,3 +433,7 @@ select.campo, .campo { width: 100%; min-height: 44px; padding: 8px 12px; border-
   .perto-status { left: 12px; right: 12px; max-width: none; bottom: auto; top: calc(env(safe-area-inset-top, 0px) + 122px); }
   body.folha-alta .perto-status { display: none; }
 }
+
+/* Trajeto a pé até a cafeteria */
+.perto-status.com-rota { line-height: 1.45; }
+.perto-status a { color: #F2D9B3; font-weight: 700; display: inline-block; margin-top: 4px; }

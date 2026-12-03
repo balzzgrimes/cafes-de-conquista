@@ -105,8 +105,22 @@
     return res;
   }
 
+  // Os ladrilhos são desenhados aos poucos, alguns por quadro de animação,
+  // para o celular nunca "engasgar" enquanto o mapa se mexe.
+  const fila = [];
+  let filaAgendada = false;
+  function naFila(tarefa) {
+    fila.push(tarefa);
+    if (!filaAgendada) { filaAgendada = true; requestAnimationFrame(processarFila); }
+  }
+  function processarFila() {
+    const inicio = performance.now();
+    while (fila.length && performance.now() - inicio < 8) fila.shift()();
+    if (fila.length) requestAnimationFrame(processarFila); else filaAgendada = false;
+  }
+
   const CamadaBase = L.GridLayer.extend({
-    options: { maxZoom: 19, minZoom: 11, updateWhenIdle: true, keepBuffer: 2,
+    options: { maxZoom: 19, minZoom: 11, updateWhenIdle: true, updateWhenZooming: false, keepBuffer: 3,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">colaboradores do OpenStreetMap</a>' },
 
     createTile(coords, pronto) {
@@ -114,7 +128,8 @@
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const tela = document.createElement('canvas');
       tela.width = tam.x * dpr; tela.height = tam.y * dpr;
-      carregarDados().then((d) => {
+      carregarDados().then((d) => naFila(() => {
+        if (!tela.isConnected && this._map && !this._tiles[this._tileCoordsToKey(coords)]) return pronto(null, tela); // ladrilho já saiu da tela
         const c = preparar(d);
         const ctx = tela.getContext('2d');
         ctx.scale(dpr, dpr);
@@ -154,7 +169,7 @@
         linhas('secundaria', z >= 14 ? CORES.secundaria : CORES.contorno, largura('secundaria', z));
         linhas('principal', CORES.principal, largura('principal', z));
         pronto(null, tela);
-      }).catch((e) => pronto(e, tela));
+      })).catch((e) => pronto(e, tela));
       return tela;
     }
   });
@@ -176,13 +191,26 @@
       this._agendado = false;
       this._ev = {
         move: this._agendar, moveend: this._desenhar, zoomend: this._desenhar, resize: this._desenhar, viewreset: this._desenhar,
-        zoomstart: () => { this._tela.style.visibility = 'hidden'; }
+        // Durante o zoom os nomes acompanham o mapa (crescem/encolhem junto) e são
+        // redesenhados nítidos quando o movimento termina.
+        zoom: this._acompanharZoom,
+        zoomanim: () => { this._tela.style.visibility = 'hidden'; }
       };
       map.on(this._ev, this);
       carregarDados().then(() => this._desenhar());
     },
     onRemove(map) { map.off(this._ev, this); L.DomUtil.remove(this._tela); },
+    _acompanharZoom() {
+      const map = this._map;
+      if (this._zoom == null || !this._centro) return;
+      const z = map.getZoom();
+      const escala = map.getZoomScale(z, this._zoom);
+      const meio = map.getSize().multiplyBy(0.5);
+      const pos = meio.multiplyBy(-escala).add(map.project(this._centro, z)).subtract(map._getNewPixelOrigin(map.getCenter(), z));
+      L.DomUtil.setTransform(this._tela, pos, escala);
+    },
     _agendar() {
+      if (this._zoom != null && Math.abs(this._map.getZoom() - this._zoom) > 1e-6) return; // zoom em andamento: só acompanha
       if (this._agendado) return;
       this._agendado = true;
       requestAnimationFrame(() => { this._agendado = false; this._desenhar(); });
@@ -198,6 +226,7 @@
         tela.style.width = tam.x + 'px'; tela.style.height = tam.y + 'px';
       }
       L.DomUtil.setPosition(tela, map.containerPointToLayerPoint([0, 0]));
+      this._zoom = map.getZoom(); this._centro = map.getCenter();
       tela.style.visibility = 'visible';
       const ctx = tela.getContext('2d');
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);

@@ -29,11 +29,12 @@
   const marcadores = new Map(); // id da cafeteria -> alfinete no mapa
 
   // ---------- Mapa ----------
-  // Zoom mais suave: passos menores, roda do mouse mais delicada e sem "quicar" nos limites.
+  // Zoom contínuo (sem degraus) e sem "quicar" nos limites. O deslizar suave fica em js/zoom-suave.js.
   const mapa = L.map('mapa', {
-    zoomControl: false, zoomSnap: 0.25, zoomDelta: 0.5, wheelPxPerZoomLevel: 90, wheelDebounceTime: 20,
+    zoomControl: false, zoomSnap: 0, zoomDelta: 1,
     inertia: true, inertiaDeceleration: 2500, bounceAtZoomLimits: false, minZoom: 12, maxZoom: CFG.mapa.zoomMaximo
   }).setView(CFG.cidade.centro, CFG.cidade.zoom);
+  if (window.ativarZoomSuave) window.ativarZoomSuave(mapa);
   L.control.zoom({ position: 'topright', zoomInTitle: 'Aproximar', zoomOutTitle: 'Afastar' }).addTo(mapa);
   const camadaRuas = window.criarCamadaRuas().addTo(mapa);
   if (CFG.mapa.fonte !== 'embutido') mapa.getContainer().classList.add('mapa-externo');
@@ -66,10 +67,10 @@
   function htmlPrevia(cafe) {
     const foto = window.Cafes.fotoPrincipal(cafe, 240);
     const info = [htmlNota(cafe, true), htmlPreco(cafe), esc(cafe.bairro)].filter(Boolean).join(' · ');
-    return `${foto ? `<img src="${esc(foto)}" alt="" loading="lazy">` : '<img src="img/sem-foto.svg" alt="">'}
+    return `<div class="previa-anim"><div class="previa-foto">${foto ? `<img src="${esc(foto)}" alt="" loading="lazy">` : '<img src="img/sem-foto.svg" alt="">'}</div>
       <div class="previa-corpo"><strong>${esc(cafe.nome)}</strong>
       <div class="item-info">${info}</div>
-      <span class="previa-mais">Clique para ver fotos e detalhes →</span></div>`;
+      <span class="previa-mais">Clique para ver fotos e detalhes →</span></div></div>`;
   }
 
   // Quando duas cafeterias têm exatamente a mesma coordenada (ex.: mesmo shopping),
@@ -92,8 +93,10 @@
     posicaoNoMapa();
     todas.forEach((cafe) => {
       const m = L.marker(cafe._pos, {
-        icon: iconePino(cafe), title: cafe.nome, alt: cafe.nome, keyboard: true, riseOnHover: true
+        icon: iconePino(cafe), title: temMouse ? '' : cafe.nome, alt: cafe.nome, keyboard: true, riseOnHover: true
       });
+      // com mouse, o cartãozinho já mostra o nome; o leitor de tela continua ouvindo o nome
+      m.on('add', () => { if (m._icon) m._icon.setAttribute('aria-label', cafe.nome); });
       m.on('click', () => selecionar(cafe, { mover: false }));
       if (temMouse) m.bindTooltip(() => htmlPrevia(cafe), { direction: 'top', className: 'previa', opacity: 1 });
       marcadores.set(cafe.id, m);
@@ -216,11 +219,14 @@
     if (!$('filtros-extra').hidden) desenharPainelFiltros();
   }
 
+  // No computador, o painel da esquerda fica POR CIMA do mapa. Quando aberto,
+  // descontamos a largura dele para centralizar as coisas na parte que aparece.
+  const margemEsquerda = () => (!ehCelular() && !document.body.classList.contains('painel-fechado') ? $('painel').getBoundingClientRect().width : 0);
   function enquadrar(lista) {
     const limites = L.latLngBounds(lista.map((c) => [c.lat, c.lng]));
     const cel = ehCelular();
     mapa.fitBounds(limites, {
-      paddingTopLeft: [40, cel ? 140 : 40],
+      paddingTopLeft: [40 + margemEsquerda(), cel ? 140 : 40],
       paddingBottomRight: [40, cel ? 150 : 40],
       maxZoom: 16, animate: !reduzirMovimento()
     });
@@ -239,7 +245,7 @@
   function voarPara(latlng, zoom) {
     const tam = mapa.getSize();
     const z = zoom == null ? mapa.getZoom() : zoom;
-    const p = mapa.project(latlng, z).subtract([0, alturaVisivel() - tam.y / 2]);
+    const p = mapa.project(latlng, z).subtract([margemEsquerda() / 2, alturaVisivel() - tam.y / 2]);
     const centro = mapa.unproject(p, z);
     if (reduzirMovimento()) mapa.setView(centro, z, { animate: false });
     else mapa.flyTo(centro, z, { duration: 0.7, easeLinearity: 0.3 });
@@ -464,6 +470,7 @@
     estado.posicao = pos;
     estado.ordem = 'perto';
     if (linhaAteCafe) { linhaAteCafe.remove(); linhaAteCafe = null; }
+    $('perto-status').classList.remove('com-rota');
     if (pontoUsuario) pontoUsuario.remove();
     pontoUsuario = L.marker(latlng, { icon: iconeVoce(true), interactive: false, keyboard: false, zIndexOffset: -100 }).addTo(mapa);
     fecharCartaoSemMover();
@@ -479,20 +486,64 @@
       candidatas.forEach((c) => { const d = distanciaKm(pos, c); if (d < dist) { dist = d; melhor = c; } });
       pontoUsuario.setIcon(iconeVoce(false));
       if (!melhor) { $('perto-status').textContent = 'Nenhuma cafeteria encontrada.'; return; }
-      linhaAteCafe = L.polyline([latlng, melhor._pos], { color: '#B77B4B', weight: 3, dashArray: '2 8', lineCap: 'round', interactive: false }).addTo(mapa);
-      const texto = dist < 1 ? `${Math.round(dist * 1000 / 10) * 10} m` : `${dist.toFixed(1).replace('.', ',')} km`;
-      $('perto-status').textContent = `Mais perto de você: ${melhor.nome}, a ${texto} em linha reta.`;
+      // Trajeto a pé pelas ruas (js/rota.js). Se não der para calcular, cai na linha reta.
+      let rota = null;
+      try { rota = window.calcularRota && window.calcularRota(pos, { lat: melhor._pos[0], lng: melhor._pos[1] }); } catch (e) { console.error(e); }
+      const pontos = rota ? rota.pontos : [latlng, melhor._pos];
+      linhaAteCafe = desenharTrajeto(pontos, !rota);
+      const km = rota ? rota.metros / 1000 : dist;
+      const texto = km < 1 ? `${Math.round(km * 1000 / 10) * 10} m` : `${km.toFixed(1).replace('.', ',')} km`;
+      if (rota) {
+        const ape = Math.max(1, Math.round(rota.metros / 75)); // uns 4,5 km/h
+        const carro = Math.max(1, Math.round(rota.metros / 350)); // uns 21 km/h no trânsito da cidade
+        $('perto-status').innerHTML = `<strong>Mais perto de você: ${esc(melhor.nome)}</strong><br>
+          Siga a linha no mapa: ${texto} pelas ruas, uns ${ape} min a pé${rota.metros > 1200 ? ` ou ${carro} min de carro` : ''}.
+          <a href="${linkRota(melhor)}" target="_blank" rel="noopener">Abrir no GPS do celular</a>`;
+        $('perto-status').classList.add('com-rota');
+      } else {
+        $('perto-status').textContent = `Mais perto de você: ${melhor.nome}, a ${texto} em linha reta.`;
+      }
       atualizar();
       selecionar(melhor, { mover: false });
       const cel = ehCelular();
-      mapa.flyToBounds(L.latLngBounds([latlng, melhor._pos]), {
-        paddingTopLeft: [50, cel ? 240 : 60], paddingBottomRight: [50, cel ? window.innerHeight * 0.56 + 40 : 60],
+      // no celular, baixa a lista para o trajeto aparecer inteiro
+      if (cel) definirFolha('baixa');
+      const topoLivre = cel ? $('perto-status').getBoundingClientRect().bottom + 30 : 60;
+      mapa.flyToBounds(L.latLngBounds(pontos), {
+        paddingTopLeft: [50 + margemEsquerda(), topoLivre], paddingBottomRight: [50, cel ? 112 + 90 : 60],
         maxZoom: 17, duration: reduzirMovimento() ? 0 : 0.8
       });
+      const trajeto = linhaAteCafe;
+      mapa.once('moveend', () => { if (trajeto === linhaAteCafe && trajeto.animar) trajeto.animar(); });
       setTimeout(() => { const m = marcadores.get(melhor.id); if (m && m._icon) m._icon.classList.add('ativo'); }, 900);
     }, tempoRadar);
   }
 
+  // Desenha o trajeto com uma "caneta" que vai riscando do seu ponto até a cafeteria.
+  function desenharTrajeto(pontos, emLinhaReta) {
+    const camada = L.featureGroup().addTo(mapa);
+    L.polyline(pontos, { color: '#FFFBF4', weight: 10, opacity: 0.95, lineCap: 'round', lineJoin: 'round', interactive: false, className: 'trajeto-borda' }).addTo(camada);
+    const linha = L.polyline(pontos, { color: '#B77B4B', weight: 5, lineCap: 'round', lineJoin: 'round', interactive: false, dashArray: emLinhaReta ? '2 9' : null, className: 'trajeto' }).addTo(camada);
+    const animado = !emLinhaReta && !reduzirMovimento();
+    if (animado) camada.eachLayer((l) => { const el = l.getElement && l.getElement(); if (el) el.style.opacity = '0'; });
+    camada.animar = () => {
+      if (!animado || camada._animou) return;
+      camada._animou = true;
+      camada.eachLayer((l) => {
+        const el = l.getElement && l.getElement();
+        if (!el || !el.getTotalLength) return;
+        const tam = el.getTotalLength();
+        el.style.strokeDasharray = tam; el.style.strokeDashoffset = tam; el.style.opacity = '';
+        el.getBoundingClientRect();
+        el.style.transition = 'stroke-dashoffset 1.6s cubic-bezier(.45,.05,.25,1)';
+        el.style.strokeDashoffset = '0';
+        setTimeout(() => { el.style.transition = ''; el.style.strokeDasharray = ''; el.style.strokeDashoffset = ''; }, 1800);
+      });
+    };
+    void linha;
+    setTimeout(camada.animar, 2500); // garantia, caso o mapa não se mova
+    return camada;
+  }
   let esperandoToque = false;
   function pedirToqueNoMapa(motivo) {
     esperandoToque = true;
@@ -521,6 +572,21 @@
         : 'Não foi possível achar sua localização agora.');
     }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 });
   });
+
+  // ---------- Esconder / mostrar o painel ----------
+  function textoRecolher() {
+    const fechado = document.body.classList.contains('painel-fechado');
+    $('recolher').querySelector('.recolher-texto').textContent = ehCelular()
+      ? (fechado ? 'Mostrar lista' : 'Só o mapa')
+      : (fechado ? 'Mostrar painel' : 'Esconder painel');
+    $('recolher').setAttribute('aria-expanded', String(!fechado));
+  }
+  $('recolher').addEventListener('click', () => {
+    document.body.classList.toggle('painel-fechado');
+    textoRecolher();
+  });
+  window.matchMedia('(max-width: 760px)').addEventListener('change', textoRecolher);
+  textoRecolher();
 
   // ---------- Início ----------
   window.Cafes.cafeteriasPublicas().then((lista) => {

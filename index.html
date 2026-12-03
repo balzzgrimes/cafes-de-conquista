@@ -62,11 +62,17 @@
     </div>
   </div>
 
+  <button class="recolher" id="recolher" type="button" aria-controls="painel" aria-expanded="true">
+    <span class="recolher-seta" aria-hidden="true" data-svg="seta"></span><span class="recolher-texto">Esconder painel</span>
+  </button>
+
   <p class="perto-status" id="perto-status" role="status" aria-live="polite" hidden></p>
   <button class="botao botao-mapa" id="perto" type="button"><span data-svg="alvo"></span>Perto de mim</button>
 
   <script src="vendor/leaflet/leaflet.js"></script>
   <script src="js/mapa-base.js"></script>
+  <script src="js/zoom-suave.js"></script>
+  <script src="js/rota.js"></script>
   <script src="js/config.js"></script>
   <script src="data/cafeterias.js"></script>
   <script src="js/dados.js"></script>

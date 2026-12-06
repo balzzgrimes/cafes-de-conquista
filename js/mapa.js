@@ -67,7 +67,7 @@
   function htmlPrevia(cafe) {
     const foto = window.Cafes.fotoPrincipal(cafe, 240);
     const info = [htmlNota(cafe, true), htmlPreco(cafe), esc(cafe.bairro)].filter(Boolean).join(' · ');
-    return `<div class="previa-anim"><div class="previa-foto">${foto ? `<img src="${esc(foto)}" alt="" loading="lazy">` : '<img src="img/sem-foto.svg?v=12" alt="">'}</div>
+    return `<div class="previa-anim"><div class="previa-foto">${foto ? `<img src="${esc(foto)}" alt="" loading="lazy">` : '<img src="img/sem-foto.svg?v=13" alt="">'}</div>
       <div class="previa-corpo"><strong>${esc(cafe.nome)}</strong>
       <div class="item-info">${info}</div>
       <span class="previa-mais">Clique para ver fotos e detalhes →</span></div></div>`;
@@ -220,7 +220,7 @@
       const foto = window.Cafes.fotoPrincipal(c, 128);
       const info = [htmlNota(c), htmlPreco(c), esc(c.bairro), c._dist != null && estado.posicao ? `${c._dist.toFixed(1).replace('.', ',')} km` : '', c.patrocinado ? '<span class="selo selo-patrocinado">Patrocinado</span>' : ''].filter(Boolean).join(' · ');
       return `<li><button type="button" class="item${estado.selecionada && estado.selecionada.id === c.id ? ' destaque' : ''}" data-id="${esc(c.id)}">
-        <img src="${foto ? esc(foto) : 'img/sem-foto.svg?v=12'}" alt="" loading="lazy" width="64" height="64">
+        <img src="${foto ? esc(foto) : 'img/sem-foto.svg?v=13'}" alt="" loading="lazy" width="64" height="64">
         <span><span class="item-nome">${esc(c.nome)}</span><span class="item-info">${info}</span></span></button></li>`;
     }).join('');
 
@@ -307,7 +307,11 @@
     document.querySelectorAll('.item.destaque').forEach((el) => el.classList.remove('destaque'));
     const item = document.querySelector(`.item[data-id="${CSS.escape(cafe.id)}"]`);
     if (item) item.classList.add('destaque');
-    $('folha-conteudo').scrollTop = 0;
+    // Rola o painel até o topo para o cartão da cafeteria escolhida aparecer.
+    // (No computador quem rola é a .folha; no celular, a .folha-conteudo.)
+    [$('folha'), $('folha-conteudo')].forEach((el) => {
+      if (el.scrollTop > 0) el.scrollTo({ top: 0, behavior: reduzirMovimento() ? 'auto' : 'smooth' });
+    });
     if (ehCelular()) definirFolha('meia');
     history.replaceState(null, '', '#' + encodeURIComponent(cafe.id));
     window.Cafes.registrarEvento(cafe, 'visualizacao_cartao');

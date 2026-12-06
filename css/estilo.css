@@ -232,7 +232,6 @@ select.campo, .campo { width: 100%; min-height: 44px; padding: 8px 12px; border-
 @keyframes pino-pula { 0% { transform: none; } 40% { transform: translateY(-7px) scale(1.14); } 100% { transform: translateY(-3px) scale(1.14); } }
 .pino.ativo > svg { transform: scale(1.22); }
 .pino.ativo .pino-corpo { fill: var(--caramelo); }
-.pino.incerto .pino-corpo { fill: var(--cafe); }
 .grupo-pinos { background: none; }
 .grupo-pinos div { width: 44px; height: 44px; border-radius: 50%; background: var(--espresso); color: var(--creme); display: grid; place-items: center; font-weight: 700; font-size: 16px; border: 3px solid var(--creme); box-shadow: 0 2px 8px rgba(28, 25, 23, .35); }
 

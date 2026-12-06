@@ -135,7 +135,7 @@
     const caixa = document.createElement('div');
     caixa.className = 'carrossel';
     if (!fotos.length) {
-      caixa.innerHTML = `<div class="sem-foto" style="aspect-ratio:16/10"><img src="img/sem-foto.svg?v=11" alt="" width="400" height="240" style="width:100%;height:100%;object-fit:cover"><span>Ainda sem fotos desta cafeteria</span></div>`;
+      caixa.innerHTML = `<div class="sem-foto" style="aspect-ratio:16/10"><img src="img/sem-foto.svg?v=12" alt="" width="400" height="240" style="width:100%;height:100%;object-fit:cover"><span>Ainda sem fotos desta cafeteria</span></div>`;
       return caixa;
     }
     caixa.setAttribute('role', 'region');

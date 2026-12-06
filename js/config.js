@@ -5,7 +5,7 @@
    ===================================================================== */
 window.CONFIG = {
   // Nome que aparece no topo do site e na aba do navegador.
-  nomeSite: 'Cafés de Conquista',
+  nomeSite: 'Café 77',
 
   // Cidade atual. No futuro, outras cidades entram numa lista aqui.
   cidade: {

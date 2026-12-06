@@ -26,7 +26,7 @@
   --fonte: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --fonte-titulo: "Fraunces", Georgia, "Times New Roman", serif;
 
-  --painel-largura: 400px;
+  --painel-largura: 267px;
   --toque: 48px; /* tamanho mínimo confortável para o dedo */
 }
 
@@ -227,10 +227,10 @@ select.campo, .campo { width: 100%; min-height: 44px; padding: 8px 12px; border-
 
 /* Alfinetes do mapa */
 .pino { background: none; border: 0; }
-.pino svg { width: 34px; height: 44px; filter: drop-shadow(0 2px 3px rgba(28, 25, 23, .35)); transition: transform .15s ease-out; transform-origin: 50% 100%; }
-.pino:hover svg, .pino:focus-visible svg { animation: pino-pula .5s cubic-bezier(.3, .7, .3, 1.3) both; }
+.pino > svg { width: 40px; height: 52px; filter: drop-shadow(0 2px 3px rgba(28, 25, 23, .35)); transition: transform .15s ease-out; transform-origin: 50% 100%; }
+.pino:hover > svg, .pino:focus-visible > svg { animation: pino-pula .5s cubic-bezier(.3, .7, .3, 1.3) both; }
 @keyframes pino-pula { 0% { transform: none; } 40% { transform: translateY(-7px) scale(1.14); } 100% { transform: translateY(-3px) scale(1.14); } }
-.pino.ativo svg { transform: scale(1.22); }
+.pino.ativo > svg { transform: scale(1.22); }
 .pino.ativo .pino-corpo { fill: var(--caramelo); }
 .pino.incerto .pino-corpo { fill: var(--cafe); }
 .grupo-pinos { background: none; }

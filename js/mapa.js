@@ -67,7 +67,7 @@
   function htmlPrevia(cafe) {
     const foto = window.Cafes.fotoPrincipal(cafe, 240);
     const info = [htmlNota(cafe, true), htmlPreco(cafe), esc(cafe.bairro)].filter(Boolean).join(' · ');
-    return `<div class="previa-anim"><div class="previa-foto">${foto ? `<img src="${esc(foto)}" alt="" loading="lazy">` : '<img src="img/sem-foto.svg?v=10" alt="">'}</div>
+    return `<div class="previa-anim"><div class="previa-foto">${foto ? `<img src="${esc(foto)}" alt="" loading="lazy">` : '<img src="img/sem-foto.svg?v=11" alt="">'}</div>
       <div class="previa-corpo"><strong>${esc(cafe.nome)}</strong>
       <div class="item-info">${info}</div>
       <span class="previa-mais">Clique para ver fotos e detalhes →</span></div></div>`;
@@ -220,7 +220,7 @@
       const foto = window.Cafes.fotoPrincipal(c, 128);
       const info = [htmlNota(c), htmlPreco(c), esc(c.bairro), c._dist != null && estado.posicao ? `${c._dist.toFixed(1).replace('.', ',')} km` : '', c.patrocinado ? '<span class="selo selo-patrocinado">Patrocinado</span>' : ''].filter(Boolean).join(' · ');
       return `<li><button type="button" class="item${estado.selecionada && estado.selecionada.id === c.id ? ' destaque' : ''}" data-id="${esc(c.id)}">
-        <img src="${foto ? esc(foto) : 'img/sem-foto.svg?v=10'}" alt="" loading="lazy" width="64" height="64">
+        <img src="${foto ? esc(foto) : 'img/sem-foto.svg?v=11'}" alt="" loading="lazy" width="64" height="64">
         <span><span class="item-nome">${esc(c.nome)}</span><span class="item-info">${info}</span></span></button></li>`;
     }).join('');
 

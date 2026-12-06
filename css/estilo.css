@@ -444,3 +444,13 @@ select.campo, .campo { width: 100%; min-height: 44px; padding: 8px 12px; border-
 .previa-link { display: block; color: inherit; text-decoration: none; }
 .previa-link:hover .previa-mais { text-decoration: underline; }
 .previa-fixa .previa-anim { animation-duration: .3s; }
+
+/* Barra de rolagem fina (1/3 da normal), nas cores do site */
+.folha::-webkit-scrollbar, .folha-conteudo::-webkit-scrollbar, .filtros-extra::-webkit-scrollbar { width: 5px; height: 5px; }
+.folha::-webkit-scrollbar-track, .folha-conteudo::-webkit-scrollbar-track, .filtros-extra::-webkit-scrollbar-track { background: transparent; }
+.folha::-webkit-scrollbar-thumb, .folha-conteudo::-webkit-scrollbar-thumb, .filtros-extra::-webkit-scrollbar-thumb { background: #C9B49A; border-radius: 999px; }
+.folha::-webkit-scrollbar-thumb:hover, .folha-conteudo::-webkit-scrollbar-thumb:hover, .filtros-extra::-webkit-scrollbar-thumb:hover { background: #A98767; }
+.folha::-webkit-scrollbar-button, .folha-conteudo::-webkit-scrollbar-button, .filtros-extra::-webkit-scrollbar-button { display: none; }
+@supports not selector(::-webkit-scrollbar) {
+  .folha, .folha-conteudo, .filtros-extra { scrollbar-width: thin; scrollbar-color: #C9B49A transparent; }
+}

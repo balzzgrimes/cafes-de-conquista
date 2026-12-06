@@ -93,3 +93,12 @@ O banco já tem as tabelas de planos, patrocínios, coleções e estatísticas d
 ## 7. Atualizar a partir da planilha
 
 `ferramentas/gerar_dados.py` lê a planilha e gera `data/cafeterias.js`; `ferramentas/gerar_seed.js` gera o `supabase/dados-iniciais.sql`. Só é preciso se você preferir editar pela planilha em vez do `admin.html`.
+
+## Novidades (dezembro de 2026)
+
+- **Aberto / Fechado:** o cartão mostra "Aberto • Fecha às 22:00" ou "Fechado • Abre às 08:00", calculado pelo relógio do celular. Os horários ficam em `data/extras.js` (sem horário = "Horário a confirmar").
+- **Nota com xícaras (1 a 10):** na aba Avaliações. Por enquanto a nota fica guardada só no aparelho de quem votou.
+- **Etiquetas votáveis:** "Bom atendimento", "Tem Wi-Fi", "Custo-benefício $"... A lista fica em `js/config.js` (`TAGS_VOTAVEIS`). Começam zeradas.
+- **Abas Visão Geral | Cardápio | Avaliações**, com fotos do cardápio que ampliam e botão para enviar fotos (ficam no aparelho).
+- **Fotos ilustrativas:** desenhos em `img/demo/` (não são das cafeterias reais). Para tirar todas: em `js/config.js`, troque `fotosDemo = true` por `false`.
+- Código das novidades: `js/extras.js`. Para ligar à Google Places API no futuro: campo `googlePlaceId` em `data/extras.js`.

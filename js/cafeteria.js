@@ -44,6 +44,7 @@
           <h1 class="detalhe-titulo">${esc(cafe.nome)}</h1>
           <div class="detalhe-sub">
             <span>${esc(cafe.bairro)} · ${esc(CFG.cidade.nome)}</span>
+            ${window.Extras.htmlStatus(cafe)}
             ${htmlNota(cafe, true) || '<span>Ainda sem avaliações</span>'}
             ${htmlPreco(cafe)}
             ${cafe.patrocinado ? '<span class="selo selo-patrocinado" title="Este estabelecimento pagou por destaque. Isso não muda a nota.">Patrocinado</span>' : ''}
@@ -57,9 +58,9 @@
 
           ${cafe.descricao ? `<section class="secao" aria-labelledby="t-sobre"><h2 id="t-sobre">Sobre</h2><p>${esc(cafe.descricao)}</p></section>` : ''}
           ${tags.length ? `<section class="secao" aria-labelledby="t-car"><h2 id="t-car">Características</h2><div class="etiquetas">${tags.map((t) => `<span class="selo">${esc(t.rotulo)}</span>`).join('')}</div></section>` : ''}
-          ${cafe.cardapio && cafe.cardapio.url ? `<section class="secao" aria-labelledby="t-card"><h2 id="t-card">Cardápio</h2><a class="botao" href="${esc(cafe.cardapio.url)}" target="_blank" rel="noopener">Abrir cardápio</a></section>` : ''}
+          ${cafe.cardapio && cafe.cardapio.url ? `<section class="secao" aria-labelledby="t-card"><h2 id="t-card">Cardápio online</h2><a class="botao" href="${esc(cafe.cardapio.url)}" target="_blank" rel="noopener">Abrir cardápio</a></section>` : ''}
 
-          <section class="secao" aria-labelledby="t-aval" id="avaliacoes"><h2 id="t-aval">Avaliações</h2><div id="area-avaliacoes"></div></section>
+          <section class="secao" aria-label="Visão geral, cardápio e avaliações" id="avaliacoes"><div id="area-abas" class="detalhe-abas"></div></section>
         </div>
 
         <aside class="ficha" aria-label="Informações práticas">
@@ -99,7 +100,7 @@
       obs.observe(caixaMapa);
     } else criarMini();
 
-    window.Avaliacoes.montar(cafe, document.getElementById('area-avaliacoes'), document.getElementById('area-correcao'));
+    window.Extras.montarAbas(cafe, document.getElementById('area-abas'));
     window.Cafes.registrarEvento(cafe, 'visualizacao_pagina');
   }
 

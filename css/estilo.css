@@ -453,3 +453,113 @@ select.campo, .campo { width: 100%; min-height: 44px; padding: 8px 12px; border-
 @supports not selector(::-webkit-scrollbar) {
   .folha, .folha-conteudo, .filtros-extra { scrollbar-width: thin; scrollbar-color: #C9B49A transparent; }
 }
+
+/* =====================================================================
+   NOVIDADES (dez/2026): status do horário, xícaras, etiquetas, abas, cardápio
+   Usa só as cores e fontes da paleta lá de cima.
+   ===================================================================== */
+/* Status Aberto / Fechado */
+.status-hora { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; color: var(--texto-suave); }
+.status-hora strong { font-weight: 700; }
+.status-ponto { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.status-aberto strong { color: var(--caramelo-escuro); }
+.status-aberto .status-ponto { background: var(--caramelo); box-shadow: 0 0 0 3px rgba(183, 123, 75, .2); }
+.status-fechado strong { color: var(--perigo); }
+.status-fechado .status-ponto { background: var(--perigo); }
+.icone-mini { width: 15px; height: 15px; flex: none; }
+
+/* Xícaras (nota de 1 a 10), no mesmo traço fino do ícone de xícara do site */
+.xic { position: relative; display: inline-block; width: 20px; height: 20px; flex: none; }
+.xic svg { width: 100%; height: 100%; display: block; fill: none; stroke: var(--cappuccino); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.xic-cheia { position: absolute; inset: 0 auto 0 0; overflow: hidden; }
+.xic-cheia svg { width: 20px; stroke: var(--caramelo); }
+.xic-cheia svg path:first-child { fill: var(--caramelo); }
+.xicaras { display: inline-flex; gap: 1px; }
+.nota-xic { display: inline-flex; width: 17px; height: 17px; }
+.nota-xic svg { width: 100%; height: 100%; fill: none; stroke: var(--caramelo); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.resumo-xic { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.resumo-xic-txt { font-size: 15px; color: var(--texto-suave); }
+.resumo-xic-txt strong { color: var(--espresso); font-size: 17px; }
+
+/* Abas: Visão Geral | Cardápio | Avaliações */
+.cartao-abas { margin: 4px -16px -16px; border-top: 1px solid var(--borda); }
+.abas { display: flex; border-bottom: 1px solid var(--borda); }
+.aba { flex: 1 1 0; min-height: 44px; padding: 8px 4px; background: none; border: 0; border-bottom: 2.5px solid transparent; margin-bottom: -1px; color: var(--texto-suave); font-size: 14.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.aba:hover { color: var(--espresso); }
+.aba[aria-selected="true"] { color: var(--espresso); border-bottom-color: var(--caramelo); }
+.aba-painel { padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 8px; }
+.aba-painel:focus-visible { outline-offset: -3px; }
+.detalhe-abas { background: var(--branco-quente); border: 1px solid var(--borda); border-radius: var(--raio); overflow: hidden; }
+.detalhe-abas .aba { font-size: 16px; min-height: 50px; }
+.detalhe-abas .aba-painel { padding: 18px 20px 22px; }
+.extra-titulo { font-family: var(--fonte); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--texto-suave); margin: 6px 0 0; padding: 0; }
+.extra-vazio { margin: 0; font-size: 15px; color: var(--texto-suave); }
+.extra-obs { margin: 0; font-size: 13px; color: var(--texto-suave); }
+.extra-link { align-self: flex-start; font-size: 15px; min-height: 36px; padding: 4px 0; }
+
+/* Horário da semana */
+.semana { list-style: none; margin: 0; padding: 0; font-size: 15px; }
+.semana li { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; border-bottom: 1px dashed var(--latte); }
+.semana li:last-child { border-bottom: 0; }
+.semana li.hoje { font-weight: 700; color: var(--espresso); }
+
+/* Etiquetas votáveis (pílulas com contador) */
+.pilulas { display: flex; flex-wrap: wrap; gap: 6px; }
+.pilula { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 4px 6px 4px 12px; border-radius: 999px; border: 1.5px solid var(--borda); background: var(--branco-quente); color: var(--espresso); font-size: 14px; font-weight: 600; cursor: pointer; }
+.pilula:hover { border-color: var(--caramelo); }
+.pilula[aria-pressed="true"] { background: var(--espresso); border-color: var(--espresso); color: var(--creme); }
+.pilula-n { min-width: 22px; padding: 0 6px; border-radius: 999px; background: var(--latte); color: var(--cafe); font-size: 12.5px; line-height: 20px; text-align: center; }
+.pilula[aria-pressed="true"] .pilula-n { background: var(--caramelo); color: #fff; }
+.pilula-fixa { cursor: default; }
+.pilula-fixa:hover { border-color: var(--borda); }
+
+/* Dar nota com xícaras */
+.form-xic { display: flex; flex-direction: column; gap: 8px; }
+.form-xic fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.xic-entrada { display: flex; flex-wrap: wrap; gap: 0; }
+.xic-botao { background: none; border: 0; padding: 4px 1px; cursor: pointer; border-radius: 6px; min-height: 36px; }
+.xic-botao .xic { width: 21px; height: 21px; }
+.xic-botao.acesa .xic svg { stroke: var(--caramelo); }
+.xic-botao.acesa .xic svg path:first-child { fill: var(--caramelo); }
+.xic-rotulo { font-size: 14px; color: var(--texto-suave); min-height: 21px; }
+.xic-comentario { width: 100%; min-height: 70px; padding: 10px 12px; border-radius: var(--raio-p); border: 1.5px solid var(--borda); background: var(--creme); font-size: 15px; resize: vertical; }
+.xic-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.detalhe-abas .xic-botao .xic { width: 28px; height: 28px; }
+.detalhe-abas .xic-botao { padding: 4px 2px; }
+
+/* Cardápio: grade de fotos */
+.cardapio-grade { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.detalhe-abas .cardapio-grade { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.cardapio-mini { position: relative; padding: 0; border: 1px solid var(--borda); border-radius: var(--raio-p); overflow: hidden; background: var(--creme); cursor: zoom-in; aspect-ratio: 3 / 4; }
+.cardapio-mini img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.cardapio-selo { position: absolute; left: 6px; bottom: 6px; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: rgba(53, 37, 31, .82); color: var(--creme); }
+.cardapio-enviar { align-self: flex-start; cursor: pointer; position: relative; }
+.cardapio-enviar:focus-within { outline: 3px solid var(--caramelo); outline-offset: 2px; }
+
+/* Foto em tela cheia (ampliar o cardápio) */
+html.sem-rolagem { overflow: hidden; }
+.lightbox { position: fixed; inset: 0; z-index: 3000; background: rgba(28, 25, 23, .94); display: flex; flex-direction: column; color: var(--creme); }
+.lightbox-barra { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: calc(env(safe-area-inset-top, 0px) + 8px) 10px 8px 16px; font-weight: 600; }
+.lightbox-botoes { display: flex; gap: 6px; }
+.lightbox-btn { min-height: 40px; padding: 6px 14px; border-radius: 999px; border: 1.5px solid rgba(245, 239, 230, .35); background: none; color: var(--creme); font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; }
+.lightbox-btn[hidden] { display: none; }
+.lightbox-fechar { width: 40px; padding: 0; justify-content: center; }
+.lightbox-area { flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center; padding: 8px; touch-action: pan-x pan-y pinch-zoom; }
+.lightbox-area img { max-width: 100%; max-height: 100%; object-fit: contain; cursor: zoom-in; border-radius: 4px; }
+.lightbox-area.ampliada { display: block; }
+.lightbox-area.ampliada img { max-width: none; max-height: none; width: 220%; cursor: zoom-out; }
+@media (min-width: 761px) { .lightbox-area.ampliada img { width: auto; height: 200%; margin: 0 auto; } }
+.lightbox-legenda { margin: 0; padding: 6px 16px calc(env(safe-area-inset-bottom, 0px) + 12px); text-align: center; font-size: 14px; opacity: .8; min-height: 20px; }
+.lightbox-seta { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(245, 239, 230, .9); color: var(--espresso); display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: var(--sombra); }
+.lightbox-seta.esq { left: 10px; }
+.lightbox-seta.dir { right: 10px; }
+.lightbox-seta[hidden] { display: none; }
+/* Painel estreito do computador (267px): abas e xícaras um pouco menores para caber */
+@media (min-width: 761px) {
+  .cartao .aba { font-size: 13px; padding: 8px 2px; }
+  .cartao .xic { width: 17px; height: 17px; }
+  .cartao .xic-cheia svg { width: 17px; }
+  .cartao .xic-botao { padding: 4px 0; }
+  .cartao .xic-botao .xic { width: 19px; height: 19px; }
+  .cartao .pilula { font-size: 13px; }
+}

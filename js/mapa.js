@@ -70,6 +70,7 @@
     return `<div class="previa-anim"><div class="previa-foto">${foto ? `<img src="${esc(foto)}" alt="" loading="lazy">` : '<img src="img/sem-foto.svg?v=13" alt="">'}</div>
       <div class="previa-corpo"><strong>${esc(cafe.nome)}</strong>
       <div class="item-info">${info}</div>
+      <div class="item-info">${window.Extras.htmlStatus(cafe)}</div>
       <span class="previa-mais">Clique para ver fotos e detalhes →</span></div></div>`;
   }
 
@@ -154,7 +155,7 @@
   function contarOpcoes() {
     const contar = (fn) => todas.filter(fn).length;
     return {
-      bemAvaliadas: contar((c) => c.nota >= 4 && c.totalAvaliacoes > 0),
+      bemAvaliadas: contar((c) => c.nota >= 8 && c.totalAvaliacoes > 0),
       tag: (id) => contar((c) => (c.tags || []).includes(id)),
       preco: (p) => contar((c) => String(c.preco) === String(p)),
       bairro: (b) => contar((c) => c.bairro === b),
@@ -167,7 +168,7 @@
     const k = contarOpcoes();
     const chips = [];
     chips.push(`<button type="button" class="chip" id="abrir-filtros" aria-expanded="${!$('filtros-extra').hidden}" aria-controls="filtros-extra">${SVG.filtro}Filtros${qtdFiltros() ? ` <span class="contador">${qtdFiltros()}</span>` : ''}</button>`);
-    if (k.bemAvaliadas) chips.push(`<button type="button" class="chip" data-nota="4" aria-pressed="${estado.notaMin === 4}"><span class="marcador-ativo">✓</span>★ Bem avaliadas</button>`);
+    if (k.bemAvaliadas) chips.push(`<button type="button" class="chip" data-nota="8" aria-pressed="${estado.notaMin === 8}"><span class="marcador-ativo">✓</span>Bem avaliadas</button>`);
     ['estudar-trabalhar', 'encontros'].forEach((id) => {
       if (k.tag(id)) chips.push(`<button type="button" class="chip" data-tag="${id}" aria-pressed="${estado.tags.has(id)}"><span class="marcador-ativo">✓</span>${esc(opcaoTag(id).curto)}</button>`);
     });
@@ -192,7 +193,7 @@
     if (estado.posicao) ordem.push({ nome: 'ordem', valor: 'perto', rotulo: 'Mais perto de mim', n: 1, semContagem: true, marcado: estado.ordem === 'perto', tipo: 'radio' });
     const bairros = [...new Set(todas.map((c) => c.bairro))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
     let html = ordem.length > 1 ? grupo('Ordenar', ordem) : '';
-    html += temNotas ? grupo('Nota mínima', [[0, 'Qualquer nota'], [3, '★ 3 ou mais'], [4, '★ 4 ou mais'], [4.5, '★ 4,5 ou mais']].map(([n, r]) => ({ nome: 'nota', valor: n, rotulo: r, n: n ? k.nota(n) : todas.length, semContagem: !n, marcado: estado.notaMin === n, tipo: 'radio' }))) : (faltando.push('notas'), '');
+    html += temNotas ? grupo('Nota mínima', [[0, 'Qualquer nota'], [6, '6 ou mais'], [8, '8 ou mais'], [9, '9 ou mais']].map(([n, r]) => ({ nome: 'nota', valor: n, rotulo: r, n: n ? k.nota(n) : todas.length, semContagem: !n, marcado: estado.notaMin === n, tipo: 'radio' }))) : (faltando.push('notas'), '');
     html += grupo('Preço', Object.entries(window.FAIXAS_PRECO).map(([p, f]) => ({ nome: 'preco', valor: p, rotulo: `${f.simbolo} ${f.rotulo}`, n: k.preco(p), marcado: estado.precos.has(p) })));
     Object.entries(window.GRUPOS_CARACTERISTICAS).forEach(([g, titulo]) => {
       html += grupo(titulo, window.CARACTERISTICAS.filter((t) => t.grupo === g).map((t) => ({ nome: 'tag', valor: t.id, rotulo: t.curto, n: k.tag(t.id), marcado: estado.tags.has(t.id) })));
@@ -293,14 +294,17 @@
       <div class="cartao-fotos"></div>
       <div class="cartao-corpo">
         <h2>${esc(cafe.nome)}</h2>
-        ${info ? `<div class="cartao-linha">${info}</div>` : '<div class="cartao-linha">Ainda sem avaliações</div>'}
+        <div class="cartao-linha">${window.Extras.htmlStatus(cafe)}</div>
+        <div class="cartao-linha" data-info>${info || 'Ainda sem avaliações'}</div>
         <div class="cartao-linha">${esc(cafe.endereco)} · ${esc(cafe.bairro)}</div>
         ${cafe.precisao === 'incerta' ? '<div class="cartao-linha"><span class="selo">Localização a confirmar</span></div>' : ''}
         <div class="cartao-acoes">
           <a class="botao botao-principal" href="${linkPagina(cafe)}">Ver detalhes</a>
           <a class="botao" href="${linkRota(cafe)}" target="_blank" rel="noopener" data-evento="clique_rota">${SVG.rota}Como chegar</a>
         </div>
+        <div class="cartao-abas"></div>
       </div>`;
+    window.Extras.montarAbas(cafe, cartao.querySelector('.cartao-abas'));
     cartao.querySelector('.cartao-fotos').appendChild(window.Cafes.criarCarrossel(cafe, { prioridade: true, sizes: `${Math.min(window.innerWidth, 400)}px` }));
     cartao.querySelector('[data-evento]').addEventListener('click', () => window.Cafes.registrarEvento(cafe, 'clique_rota'));
     cartao.hidden = false;
@@ -317,6 +321,14 @@
     window.Cafes.registrarEvento(cafe, 'visualizacao_cartao');
     if (opcoes.focar) cartao.querySelector('h2').setAttribute('tabindex', '-1'), cartao.querySelector('h2').focus();
   }
+
+  // Quando a pessoa dá uma nota (aba Avaliações), atualiza a lista e a linha da nota no cartão.
+  document.addEventListener('cafe77:mudou', () => {
+    atualizar();
+    const c = estado.selecionada;
+    const linha = document.querySelector('#cartao [data-info]');
+    if (c && linha) linha.innerHTML = [htmlNota(c, true), htmlPreco(c)].filter(Boolean).join(' · ') || 'Ainda sem avaliações';
+  });
 
   function fecharCartaoSemMover() {
     mapa.closePopup();

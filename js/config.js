@@ -76,3 +76,41 @@ window.CATEGORIAS_AVALIACAO = [
 ];
 
 window.ROTULOS_ESTRELAS = { 1: 'Ruim', 2: 'Fraco', 3: 'Bom', 4: 'Muito bom', 5: 'Excelente' };
+
+/* ---------------------------------------------------------------------
+   NOVIDADES (dez/2026): notas com xícaras, etiquetas votáveis, cardápio
+   --------------------------------------------------------------------- */
+
+// Escala da nota com xícaras: de 1 a 10.
+window.ESCALA_NOTA = 10;
+
+// Mostrar as fotos ilustrativas (desenhos de exemplo, NÃO são das cafeterias reais)?
+// Quando as fotos de verdade chegarem, troque para false e elas somem do site inteiro.
+window.CONFIG.fotosDemo = true;
+
+/* Etiquetas que os visitantes podem votar (as "pílulas" com contador).
+   "exclusivo": dentro do mesmo grupo, a pessoa só pode votar em UMA opção
+   (ex.: ou "Cardápio grande" ou "Cardápio pequeno").
+   "google": nome parecido usado pelo Google, para ligar com a Google Places API no futuro. */
+window.TAGS_VOTAVEIS = [
+  { id: 'bom-atendimento',   rotulo: 'Bom atendimento' },
+  { id: 'comida-saborosa',   rotulo: 'Comida saborosa' },
+  { id: 'cafe-especial',     rotulo: 'Café especial' },
+  { id: 'aconchegante',      rotulo: 'Aconchegante' },
+  { id: 'wifi',              rotulo: 'Tem Wi-Fi' },
+  { id: 'estudar-trabalhar', rotulo: 'Bom para estudar' },
+  { id: 'criancas',          rotulo: 'Bom para crianças' },
+  { id: 'instagramavel',     rotulo: 'Instagramável' },
+  { id: 'estacionar',        rotulo: 'Fácil de estacionar' },
+  { id: 'pet-friendly',      rotulo: 'Aceita pets' },
+  { id: 'cardapio-grande',   rotulo: 'Cardápio grande',  exclusivo: 'cardapio' },
+  { id: 'cardapio-pequeno',  rotulo: 'Cardápio pequeno', exclusivo: 'cardapio' },
+  { id: 'custo-1',           rotulo: 'Custo-benefício $',   exclusivo: 'custo' },
+  { id: 'custo-2',           rotulo: 'Custo-benefício $$',  exclusivo: 'custo' },
+  { id: 'custo-3',           rotulo: 'Custo-benefício $$$', exclusivo: 'custo' }
+];
+
+window.ROTULOS_XICARAS = {
+  1: 'Péssimo', 2: 'Muito ruim', 3: 'Ruim', 4: 'Fraco', 5: 'Regular',
+  6: 'Bom', 7: 'Muito bom', 8: 'Ótimo', 9: 'Excelente', 10: 'Perfeito'
+};
